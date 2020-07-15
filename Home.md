@@ -13,7 +13,13 @@ Alterar as outras tabelas do modelo, adicionando uma *ForeignKey* para **Users**
 
 ## Criar um *template* básico, de onde todas as outras páginas irão *herdar* o layout.
 
+- **index**: Tela em "branco" e um formulário para entrar com usuário/senha e link para cadastrar um usuário/senha.
+- **autenticado**: Vair para a dashboard.
+- **registro**: Nova tela para inserir o usuário, e a senha duas vezes para confirmar. Salva no banco de dados e vai para a dashboard.
+- **dashboard**: layout atual (index.html.j2).
+
 ***
+
 # Semana 2 (20/07/2020 - 26/07/2020)
 
 ## Utilizar **TDD** (**T**est **D**riven **D**evelopment), ou *Desenvolvimento Dirigido por Testes*
