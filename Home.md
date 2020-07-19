@@ -30,7 +30,8 @@ Isso implica em criar, antecipadamente, um esboço das ações e fluxos do siste
 
 ### Ação **Register**
 
-- Criar um teste para uma função de validação de e-mail;
+- Criar um teste para uma função de validação de e-mail:
+   - dentro de **utils.py**, função chamada **email_validate(email)** -> retorna True ou False.
 - Desenvolver ação de pegar os dados do usuário via formulário e gravar no banco de dados.
 
 ### Ação **Login**
