@@ -27,3 +27,12 @@ Alterar as outras tabelas do modelo, adicionando uma *ForeignKey* para **Users**
 Antes de escrever qualquer função/ação para o sistema, vamos escrever um teste, para o qual a função/ação deve passar. Vamos estudar as ferramentas do Django para fazer testes unitários. Mais informações sobre testes no Django podem ser obtidas [aqui](https://docs.djangoproject.com/en/3.0/intro/tutorial05/) e [aqui](https://developer.mozilla.org/en-US/docs/Learn/Server-side/Django/Testing).
 
 Isso implica em criar, antecipadamente, um esboço das ações e fluxos do sistema.
+
+### Ação **Register**
+
+- Criar um teste para uma função de validação de e-mail;
+- Desenvolver ação de pegar os dados do usuário via formulário e gravar no banco de dados.
+
+### Ação **Login**
+
+- Criar um teste para a ação *login* (ver testes com requisições no Django)
