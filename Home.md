@@ -39,3 +39,80 @@ Isso implica em criar, antecipadamente, um esboço das ações e fluxos do siste
 ### Ação **Login**
 
 - Criar um teste para a ação *login* (ver testes com requisições no Django)
+   - em **views.py**, criar a ação **login(request)** que recebe um *username* e uma *password* via *post request* e redireciona para url 'core:journal' se o *username* e *password* estiverem corretos, senão redireciona para url 'core:index'.
+
+- Antes de redirecionar para 'core:journal', criar um "objeto" de sessão *user*:
+```python
+request.session['user'] = {
+    'user_id': user.id,
+    'username': user.username
+}
+```
+
+- Se o login falhar, ao retornar para o 'core:index', mostrar a mensagem **User and/or password invalid!**. Ver módulo **messages** (flash messages) do **Django**:
+```python
+messages.add_message(request, messages.ERROR, 'User and/or password invalid!')
+```
+- Para recuperar as mensagens nos templates, como estamos usando o **Jinja2**:
+```python
+context = {
+    'messages': messages.get_messages(request)
+}
+```
+
+Para formulários que enviam dados via *post*, é necessário colocar o **csrf_token** para evitar o **Cross Site Request Forgery**. Novamente, como estamos usando o **Jinja2** como template engine:
+
+```html
+<form method="post" action="{{ url('') }}">
+    {{ csrf_input }}
+    <!-- demais campos do formulário //-->
+</form>
+```
+
+### Testes
+
+```python
+from django.test import TestCase
+from django.urls import reverse
+from core.models import (
+    User,
+    Account,
+    Transaction
+)
+from core.lib import utils
+
+
+class ValidateTest(TestCase):
+
+    def test_email_validate(self):
+        emails_to_test = [
+            ('test_example@test.com', True),
+            ('test.example@t.io', True),
+            ('testexample.t@test.com.br', True),
+            ('test_example', False),
+            ('test_example@', False),
+            ('test_example@test.com.', False),
+            ('test_example@test.', False),
+        ]
+        for email in emails_to_test:
+            print('Checking:', email)
+            self.assertEqual(utils.email_validate(email[0]), email[1])
+
+
+class LoginTest(TestCase):
+
+    def setUp(self):
+        self.test_username = 'usertest@test.app'
+        self.test_password = 'test_password'
+        passw_digest = utils.password_digest(self.test_password)
+        User.objects.create(username=self.test_username, password=passw_digest)
+    
+    def test_login_action_success(self):
+        response = self.client.post(reverse('core:login'), {'username': self.test_username, 'password': self.test_password})
+        self.assertRedirects(response, reverse('core:journal'))
+    
+    def test_login_action_fail(self):
+        response = self.client.post(reverse('core:login'), {'username': 'User does not exist', 'password': self.test_password})
+        self.assertRedirects(response, reverse('core:index'))
+```
+Fazer as funções para passar nos testes.
