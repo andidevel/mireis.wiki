@@ -116,3 +116,16 @@ class LoginTest(TestCase):
         self.assertRedirects(response, reverse('core:index'))
 ```
 Fazer as funções para passar nos testes.
+
+***
+
+# Semana 3 (27/07/2020 - 02/08/2020)
+
+## Cadastro de contas financeira
+
+Esse vai ser um cadastro do tipo *CRUD*, com as opções de listar as contas existentes (se tiver alguma), permitir adicionar uma conta, permitir editar uma conta e permitir excluir uma conta. segundo o diagrama abaixo:
+
+**[Diagrama]**
+
+### Testes
+
