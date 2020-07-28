@@ -121,11 +121,84 @@ Fazer as funções para passar nos testes.
 
 # Semana 3 (27/07/2020 - 02/08/2020)
 
-## Cadastro de contas financeira
+## Cadastro de contas financeiras
 
-Esse vai ser um cadastro do tipo *CRUD*, com as opções de listar as contas existentes (se tiver alguma), permitir adicionar uma conta, permitir editar uma conta e permitir excluir uma conta. segundo o diagrama abaixo:
+Esse vai ser um cadastro do tipo *CRUD* (**C**reate, **R**ead, **U**pdate, **D**elete), com as opções de listar as contas existentes (se tiver alguma), permitir adicionar uma conta, permitir editar uma conta e permitir excluir uma conta. segundo o diagrama abaixo:
 
-**[Diagrama]**
+[[https://github.com/andidevel/mireis/blob/master/docs/opt-bank-account.png|alt=Bank Account]]
+
+**URL**: */account-list*
+```python
+def account_list(request):
+    pass
+```
+Mostra todas as contas financeiras do usuário logado, se tiver alguma, senão mostrar a mensagem **No accounts found**.
+
+Deve ter um botão **Add** na tela para adicionar uma conta nova.
+
+Se tem alguma conta cadastrada, mostrar a tabela:
+
+ID     | Name       | Agency       | Number         | Actions
+------ | ---------- | ------------ | -------------- | ------------
+**id** da conta | Nome da conta | Agência | Número  | [**Delete**]
+
+No **ID** e no **Name** de cada registro, deve ter um link para poder *editar* a respectiva conta.
+
+O *ícone* de **Delete**, na coluna **Actions**, exclui a conta e todas as transações associadas a ela.
+
+**URL**: */add-account*
+```python
+def add_account(request):
+    pass
+```
+Essa ação deve renderizar uma página nova com um formulário em branco, para adicionar uma conta.
+
+Deve ter um botão **Save** para grava a nova conta no banco de dados.
+
+Ao salvar, recarregar a página em modo de edição (redirect -> 'core:edit_account/{id}').
+
+
+**URL**: */edit-account/{id}*
+```python
+def edit_account(request, id):
+    pass
+```
+
+Essa ação deve ler uma conta com o código *{id}*, desde que essa conta pertença ao usuário logado, e renderizar a mesma página usada para adicionar uma conta, mas dessa vez com o formulário preenchido com os dados recuperados do banco de dados.
+
+Deve aparecer o botão **Save** para atualizar os campos no banco de dados e o botão **Delete** para excluir a conta.
+
+Ao salvar, recarregar a página no modo edição (redirect -> 'core:edit_account/{id}').
+
+Ao excluir, redirecionar para a página de lista de contas (redirect -> 'core:account_list').
+
+Se a conta com o *{id}* não existir ou não pertencer ao usuário logado, deve retornar **Erro 404**.
+
+**URL**: */save_account/{id}*
+```python
+def save_account(request, id):
+    pass
+```
+Essa ação é para ser utilizada em conjunto com **Add** e **Edit**.
+
+Recebe os dados via **POST** e se um **id** for passado, e pertencer ao usuário logado, fazer a atualização da conta no banco de dados. Se o **id** existir mas não pertencer ao usuário logado, deve retornar **Erro 404**.
+
+Se nenhum **id** for passado, inclui uma nova conta (atribuindo-a ao usuário logado) no banco de dados.
+
+**URL**: */del-account/{id}*
+```python
+def delete_account(request, id):
+    pass
+```
+
+Essa ação deve excluir uma conta com o código *{id}*, desde que essa conta pertença ao usuário logado, e todas as transações associadas a conta.
+
+Se o *{id}* não existir ou não pertencer ao usuário logado, retornar **Erro 404**.
+
+**Obs.:** Todas essas ações só podem ser *"chamadas"* se o usuário estiver devidamente **logado**.
 
 ### Testes
 
+```python
+# coming soon
+```
