@@ -153,7 +153,18 @@ def add_account(request):
 ```
 Essa ação deve renderizar uma página nova com um formulário em branco, para adicionar uma conta.
 
-Deve ter um botão **Save** para grava a nova conta no banco de dados.
+Deve ser criada uma variável de contexto chamada *form*, que será um dicionário contendo os campos do formulário:
+```python
+context = {
+    'form': {
+        'account_id': '',
+        'account_name': '',
+        'account_agency': '',
+        'account_number': ''
+     },
+}
+```
+Deve ter um botão **Save** para gravar a nova conta no banco de dados.
 
 Ao salvar, recarregar a página em modo de edição (redirect -> 'core:edit_account/{id}').
 
@@ -174,7 +185,7 @@ Ao excluir, redirecionar para a página de lista de contas (redirect -> 'core:ac
 
 Se a conta com o *{id}* não existir ou não pertencer ao usuário logado, deve retornar **Erro 404**.
 
-**URL**: */save_account/{id}*
+**URL**: */save-account/{id}*
 ```python
 def save_account(request, id):
     pass
@@ -200,5 +211,49 @@ Se o *{id}* não existir ou não pertencer ao usuário logado, retornar **Erro 4
 ### Testes
 
 ```python
-# coming soon
+class AccountRequestTest(BaseRequestTestCase):
+    
+    def test_account_list_success(self):
+        self.authenticated_session()
+        test_account = self.create_account(
+            user=self.test_user,
+            name='Account Test Success',
+            agency='0001',
+            number='1'
+        )
+        response = self.client.get(reverse('core:account-list'))
+        self.assertIs('account_list' in response.context, True)
+        self.assertEqual(response.context['account_list'][0].name, test_account.name)
+
+    def test_account_list_only_logged(self):
+        self.authenticated_session()
+        test_account = self.create_account(
+            user=self.test_user,
+            name='Account Test Success',
+            agency='0001',
+            number='1'
+        )
+        another_user = self.create_user(username='other_user_test@test.com', password='secret-321')
+        another_user_account = self.create_account(
+            user=another_user,
+            name='Another Account Test - Fail',
+            agency='0002',
+            number='2'
+        )
+        response = self.client.get(reverse('core:account-list'))
+        self.assertIs('account_list' in response.context, True)
+        for acc in response.context['account_list']:
+            print(f'Checking account "{another_user_account.name}" against: "{acc.name}"')
+            self.assertNotEqual(acc.name, another_user_account.name)
+
+    def test_account_save_new(self):
+        self.authenticated_session()
+        response = self.client.post(reverse('core:save-account-add'), {
+            'account_name': 'New Account',
+            'account_agency': 'AG',
+            'account_number': '1'
+        })
+        self.assertIn('form', response.context)
+        assert True if response.context['form'] else False, 'Response form is empty'
+        self.assertEqual(response.context['form'].get('account_name'), 'New Account')
 ```
