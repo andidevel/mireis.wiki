@@ -53,18 +53,11 @@ request.session['user'] = {
 ```python
 messages.add_message(request, messages.ERROR, 'User and/or password invalid!')
 ```
-- Para recuperar as mensagens nos templates, como estamos usando o **Jinja2**:
-```python
-context = {
-    'messages': messages.get_messages(request)
-}
-```
-
-Para formulários que enviam dados via *post*, é necessário colocar o **csrf_token** para evitar o **Cross Site Request Forgery**. Novamente, como estamos usando o **Jinja2** como template engine:
+Para formulários que enviam dados via *post*, é necessário colocar o **csrf_token** para evitar o **Cross Site Request Forgery**:
 
 ```html
 <form method="post" action="{{ url('') }}">
-    {{ csrf_input }}
+    {% csrf_token %}
     <!-- demais campos do formulário //-->
 </form>
 ```
@@ -169,9 +162,9 @@ Deve ter um botão **Save** para gravar a nova conta no banco de dados.
 Ao salvar, recarregar a página em modo de edição (redirect -> 'core:edit_account/{id}').
 
 
-**URL**: */edit-account/{id}*
+**URL**: */edit-account/{pk}*
 ```python
-def edit_account(request, id):
+def edit_account(request, pk):
     pass
 ```
 
@@ -185,9 +178,9 @@ Ao excluir, redirecionar para a página de lista de contas (redirect -> 'core:ac
 
 Se a conta com o *{id}* não existir ou não pertencer ao usuário logado, deve retornar **Erro 404**.
 
-**URL**: */save-account/{id}*
+**URL**: */save-account* e */save-account/{pk}*
 ```python
-def save_account(request, id):
+def save_account(request, pk=None):
     pass
 ```
 Essa ação é para ser utilizada em conjunto com **Add** e **Edit**.
@@ -196,9 +189,9 @@ Recebe os dados via **POST** e se um **id** for passado, e pertencer ao usuário
 
 Se nenhum **id** for passado, inclui uma nova conta (atribuindo-a ao usuário logado) no banco de dados.
 
-**URL**: */del-account/{id}*
+**URL**: */del-account/{pk}*
 ```python
-def delete_account(request, id):
+def del_account(request, pk):
     pass
 ```
 
