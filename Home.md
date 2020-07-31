@@ -272,4 +272,17 @@ class AccountRequestTest(BaseRequestTestCase):
         edited_account = Account.objects.get(pk=1)
         print(f'Edited? {test_account.name} != {edited_account.name}')
         self.assertNotEqual(test_account.name, edited_account.name)
+
+    def test_account_delete(self):
+        self.authenticated_session()
+        test_account = self.create_account(
+            user=self.test_user,
+            name='Account Test to Delete',
+            agency='0001',
+            number='1'
+        )
+        response = self.client.get(reverse('core:del-account', args=(1,)))
+        self.assertRedirects(response, reverse('core:account-list'))
+        with self.assertRaisesMessage(Account.DoesNotExist, 'Account matching query does not exist.'):
+            Account.objects.get(pk=1)
 ```
