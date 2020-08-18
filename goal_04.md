@@ -14,13 +14,18 @@ Uma lista de transações cadastradas será mostrado na tela **journal** e pode 
 
 Para as ações em **AJAX**, um outro *decorator* será utilizado:
 ```python
+from django.http import JsonResponse
+
 def ajax_require_login(f):
     def f_wrapper(request, **kw):
         if 'user' in request.session:
             return f(request, **kw)
         else:
-            return HttpResponse(
-                '{"error_message":"You must be logged in to access this resource"}'
+            return JsonResponse(
+                {
+                    'error_message':'You must be logged in to access this resource',
+                    'data': []
+                }
             )
     return f_wrapper
 ```
@@ -38,6 +43,7 @@ Se não houve nenhum problema com a requisição, retornar os dados na proprieda
         
 **URL**: */transaction/{pk}*
 ```python
+@ajax_require_login
 def get_transaction(request, pk):
     pass
 ```
@@ -45,6 +51,7 @@ Esta ação irá procurar no banco de dados por uma transação com código *pk*
 
 **URL**: */save_transaction/{pk}*
 ```python
+@ajax_require_login
 def save_transaction(request, pk=None):
     pass
 ```
@@ -54,7 +61,28 @@ Se nenhum erro ocorrer, *data* vai conter os dados que foram gravados, inclusive
 
 ## Testes
 
-{# TODO: implementar os testes para essas ações #}
+```python
+class TransactionRequestTest(BaseRequestTestCase):
+
+    def test_get_transaction_success(self):
+        self.authenticated_session()
+        test_transaction = Transaction.objects.create(
+            username=self.test_user,
+            date=datetime.today().date(),
+            description='Transaction Test',
+            amount=120.15,
+            checked=0,
+        )
+        test_json_response = json.dumps(
+            {
+                'error_message': '',
+                'data': utils.model_as_dict([test_transaction]),
+            },
+            ensure_ascii=False
+        )
+        response = self.client.get(reverse('core:transaction', args=(test_transaction.id,)))
+        self.assertEqual(test_json_response, response.content.decode('utf-8'))
+```
 
 ## Frontend
 
