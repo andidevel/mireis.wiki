@@ -12,24 +12,37 @@ Uma lista de transações cadastradas será mostrado na tela **journal** e pode 
 
 ## Backend
 
-Para as ações em **AJAX**, um outro *decorator* será utilizado:
+Para as ações em **AJAX**, vamos fazer um *decorator refactor*:
 ```python
 from django.http import JsonResponse
 
-def ajax_require_login(f):
-    def f_wrapper(request, **kw):
-        if 'user' in request.session:
-            return f(request, **kw)
-        else:
-            return JsonResponse(
-                {
-                    'error_message':'You must be logged in to access this resource',
-                    'data': []
-                }
-            )
-    return f_wrapper
+import functools
+
+def require_login(_func=None, *, response_type=None):
+    def real_decorator(f):
+        @functools.wraps(f) # Keep original information about decorated function
+        def f_wrapper(request, **kw):
+            if 'user' in request.session:
+                return f(request, **kw)
+            else:
+                if response_type == 'json':
+                    return JsonResponse(
+                        {
+                            'error_message':'You must be logged in to access this resource',
+                            'data': []
+                        }
+                    )
+                messages.add_message(request, messages.WARNING, 'You must be logged in to access this resource!')
+                return redirect('core:index')
+        return f_wrapper
+    if _func is None:
+        return real_decorator
+    else:
+        return real_decorator(_func)
 ```
-Todas as ações destinadas a chamadas **AJAX** devem testar se o usuário está logado (utilizar o *decorator*) e retornar um **JSON** com o *schema*:
+Uma aula sobre Python decorators pode ser vista neste post do [Real Python](https://realpython.com/primer-on-python-decorators/).
+
+Todas as ações destinadas a chamadas **AJAX** devem testar se o usuário está logado (utilizar o *decorator* com o parâmetro *response_type='json'*) e retornar um **JSON** com o *schema*:
 ```
 {
     "error_message": "",
@@ -43,7 +56,7 @@ Se não houve nenhum problema com a requisição, retornar os dados na proprieda
         
 **URL**: */transaction/{pk}*
 ```python
-@ajax_require_login
+@require_login(response_type='json')
 def get_transaction(request, pk):
     pass
 ```
@@ -51,7 +64,7 @@ Esta ação irá procurar no banco de dados por uma transação com código *pk*
 
 **URL**: */save_transaction/{pk}*
 ```python
-@ajax_require_login
+@require_login(response_type='json')
 def save_transaction(request, pk=None):
     pass
 ```
