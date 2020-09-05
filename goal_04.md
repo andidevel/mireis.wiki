@@ -62,7 +62,7 @@ def get_transaction(request, pk):
 ```
 Esta ação irá procurar no banco de dados por uma transação com código *pk*, desde que a mesma pertença ao usuário logado, e vai retornar o **JSON** com os dados recuperados. Em qualquer outro caso, retornar a mensagem de erro correspondente (ver teste).
 
-**URL**: */save_transaction/{pk}*
+**URL**: */save-transaction/{pk}*
 ```python
 @require_login(response_type='json')
 def save_transaction(request, pk=None):
@@ -75,6 +75,8 @@ Se nenhum erro ocorrer, *data* vai conter os dados que foram gravados, inclusive
 ## Testes
 
 ```python
+from decimal import Decimal
+
 class TransactionRequestTest(BaseRequestTestCase):
 
     def test_get_transaction_success(self):
@@ -95,6 +97,24 @@ class TransactionRequestTest(BaseRequestTestCase):
         )
         response = self.client.get(reverse('core:transaction', args=(test_transaction.id,)))
         self.assertEqual(test_json_response, response.content.decode('utf-8'))
+
+    def test_transaction_add_success(self):
+        self.authenticated_session()
+        data_test = {
+            'date': datetime.today().date().strftime('%Y-%m-%d'),
+            'description': 'Add transaction test',
+            'amount': '121.16',
+            'checked': '0',
+        }
+        response = self.client.post(reverse('core:save-transaction-add'), data_test)
+        response_obj = json.loads(response.content.decode('utf-8'))
+        data = response_obj['data'][0]
+        saved_model = Transaction.objects.get(pk=int(data.get('id')))
+        self.assertEqual(saved_model.username, self.test_user)
+        self.assertEqual(saved_model.description, data_test['description'])
+        self.assertEqual(saved_model.amount, Decimal(data_test['amount']))
+        self.assertEqual(saved_model.date, datetime.strptime(data_test['date'], '%Y-%m-%d').date())
+        self.assertEqual(saved_model.checked, int(data_test['checked']))
 ```
 
 ## Frontend
