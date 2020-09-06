@@ -145,4 +145,50 @@ class TransactionRequestTest(BaseRequestTestCase):
 
 ## Frontend
 
-{# TODO: especificar a tela modal de cadastro de transações #}
+Na tela **Journal** deve ter um botão para adicionar uma transação. Ao clicar neste botão uma janela modal deve aparecer, com um formulário, em branco contendo os campos:
+
+- **Account**: A conta ao qual essa transação vai pertencer. Pode ser nula (deixada em branco) ou possibilitar a seleção das contas cadastradas.
+
+- **Date**: Data da transação. A data deve estar localizada (dependendo da língua suportada), mas ao enviar a data via **post AJAX**, esta deve estar no formato **yyyy-mm-dd**.
+
+- **Description**: Descrição da transação.
+
+- **Amount**: Valor da transação. Se for uma **saída** (débito), informar um valor negativo.
+
+- **Tags**: Tags para essa transação. Palavras que podem identificar e/ou agrupar transações.
+
+- **Notes**: Anotações extras para essa transação. Opcional.
+
+- **Check Code**: Se a transação é um lançamento que foi/será pago com cheque, informar o número do cheque.
+
+- **Checked**: Radio button - **Yes** (value = 1) ou **No** (value = 0). Indica se essa transação já foi "*paga*", se for um crédito, é porque *entrou* na conta, se for um débito é porque o valor *saiu* da conta.
+
+Nesta janela modal, deve ter um botão **Save**, que ao ser clicado deve enviar os dados do formulário via uma chamada AJAX via **post** para a URL **/save-transaction** para inserir essa transação no banco de dados.
+
+Na tabela que lista as transações, de acordo com um filtro especificado, deve ter um link para editar a transação. Ao clicar neste link, a mesma janela modal deve ser apresentada, mas com os dados preenchidos, e ao clicar no botão **Save**, uma chamada AJAX via **post** deverá enviar os dados para a URL **/save-transaction/pk** (onde **pk** é o **ID** da transação) para editar os dados desse registro.
+
+Após salvar os dados, seja inserindo uma transação nova ou editando uma transação existente, a tela **Journal** deve ser atualizada para refletir as mudanças nas transações, atualizando os registros, contadores e somatórios que por ventura estejam sendo mostrados na tela.
+
+### Chamadas AJAX
+
+Para fazer as chamadas **AJAX**, pode ser utilizada uma biblioteca javascript própria para esta finalidade, como a [AXIOS](https://github.com/axios/axios).
+
+**Utilizando a AXIOS**
+
+```javascript
+axios.post(
+    '/url',
+    {
+        id: '1',
+        description: 'Description',
+        // ...
+    }
+).then(function (response) {
+    if (response && response.data) {
+        // Your JSON response will be in response.data
+    }
+}).catch(function (error) {
+    // do something with error
+});
+```
+Para mais opções e métodos ver a documentação da **Axios**.
